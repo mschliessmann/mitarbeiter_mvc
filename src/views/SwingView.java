@@ -9,6 +9,8 @@ import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 
 // Soll CRUD-Methoden und Filter darstellen
@@ -19,6 +21,7 @@ public class SwingView extends JFrame {
     private JCheckBox chkAktivFilter;
     private JTextField txtGehaltFilter;
     private MitarbeiterController controller;
+    private JPopupMenu contextmenu;
 
     public SwingView() {
         setupUI();
@@ -34,6 +37,12 @@ public class SwingView extends JFrame {
         setLocationRelativeTo(null);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        contextmenu = new JPopupMenu();
+        JMenuItem miLoeschen = new JMenuItem("Löschen");
+        miLoeschen.addActionListener(e -> deleteMitarbeiter());
+        contextmenu.add(miLoeschen);
+
 
         //North: Aktionsleiste
         setLayout(new BorderLayout(10,10));
@@ -99,6 +108,23 @@ public class SwingView extends JFrame {
         btnZuruecksetzen.addActionListener(e -> zuruecksetzen());
         btnAddMitarbeiter.addActionListener(e -> addMitarbeiter());
         btnRemoveMitarbeiter.addActionListener(e -> deleteMitarbeiter());
+        tblMitarbeiter.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if(e.isPopupTrigger()) { //ist es RMB
+                    showContextMenu(e);
+                }
+            }
+
+            private void showContextMenu(MouseEvent e) {
+                int row = tblMitarbeiter.rowAtPoint(e.getPoint());
+                if (row >= 0) {
+                    tblMitarbeiter.setRowSelectionInterval(row, row);
+                    contextmenu.show(tblMitarbeiter, e.getX(), e.getY());
+                }
+            }
+        });
 
         setVisible(true);
     }
@@ -186,7 +212,7 @@ public class SwingView extends JFrame {
                 controller.deleteMitarbeiter(selected);
             }
         } else {
-            JOptionPane.showMessageDialog(this,"Mitarbeite auswählen!");
+            JOptionPane.showMessageDialog(this,"Mitarbeiter auswählen!");
         }
     }
 
