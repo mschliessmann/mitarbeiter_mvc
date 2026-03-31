@@ -1,0 +1,4 @@
+#Alles was nicht ins Online-Repository soll
+.idea
+out
+*.iml
